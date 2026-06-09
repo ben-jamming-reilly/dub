@@ -620,3 +620,6 @@ SQL >
         {% end %}
 
 
+
+
+TYPE endpoint
