@@ -40,7 +40,7 @@ export const POST = async (req: Request) => {
     }
 
     if (!user) {
-      throw new Error("User not found");
+      throw new Error(`User not found: id=${ownerId}, email=${ownerEmail}`);
     }
 
     const workspaceId = createWorkspaceId();
@@ -56,12 +56,12 @@ export const POST = async (req: Request) => {
         usage: 0,
         linksLimit: 500_000,
         linksUsage: 0,
-        payoutsLimit: Number.MAX_SAFE_INTEGER,
+        payoutsLimit: 2147483647, // Max INT for MySQL
         payoutsUsage: 0,
         domainsLimit: 250,
-        tagsLimit: Number.MAX_SAFE_INTEGER,
-        foldersLimit: Number.MAX_SAFE_INTEGER,
-        groupsLimit: Number.MAX_SAFE_INTEGER,
+        tagsLimit: 2147483647,
+        foldersLimit: 2147483647,
+        groupsLimit: 2147483647,
         networkInvitesLimit: 20,
         usersLimit: 30,
         aiLimit: 1_000,
