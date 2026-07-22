@@ -1,4 +1,5 @@
 import { hashToken } from "@/lib/auth";
+import { deleteWorkspaceAdmin } from "@/lib/api/workspaces/delete-workspace";
 import { prisma } from "@dub/prisma";
 import { Prisma } from "@dub/prisma/client";
 import { NextResponse } from "next/server";
@@ -272,5 +273,37 @@ export const PATCH = async (
       analyticsSettingsSaleTrackingSetupComplete:
         storeResult.analyticsSettingsSaleTrackingSetupComplete ?? false,
     },
+  });
+};
+
+// DELETE /api/platform/workspaces/[slug] – delete a workspace
+export const DELETE = async (
+  req: Request,
+  { params }: { params: Promise<{ slug: string }> },
+) => {
+  if (!(await verifyPlatformAuth(req))) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const { slug } = await params;
+
+  const workspace = await prisma.project.findUnique({
+    where: { slug },
+    select: { id: true, slug: true, logo: true, stripeId: true },
+  });
+
+  if (!workspace) {
+    return NextResponse.json(
+      { error: "Workspace not found" },
+      { status: 404 },
+    );
+  }
+
+  await deleteWorkspaceAdmin(workspace);
+
+  return NextResponse.json({
+    id: workspace.id,
+    slug: workspace.slug,
+    deleted: true,
   });
 };
