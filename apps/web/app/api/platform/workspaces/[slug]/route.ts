@@ -1,5 +1,5 @@
-import { hashToken } from "@/lib/auth";
 import { deleteWorkspaceAdmin } from "@/lib/api/workspaces/delete-workspace";
+import { hashToken } from "@/lib/auth";
 import { prisma } from "@dub/prisma";
 import { Prisma } from "@dub/prisma/client";
 import { NextResponse } from "next/server";
@@ -25,7 +25,12 @@ const patchSchema = z.object({
   allowedHostnames: z.array(z.string()).optional(),
   publishableKey: z
     .union([
-      z.string().regex(/^dub_pk_[A-Za-z0-9_-]{16,64}$/, "Invalid publishable key format"),
+      z
+        .string()
+        .regex(
+          /^dub_pk_[A-Za-z0-9_-]{16,64}$/,
+          "Invalid publishable key format",
+        ),
       z.null(),
     ])
     .optional(),
@@ -73,13 +78,18 @@ async function verifyPlatformAuth(req: Request): Promise<boolean> {
   return inputHash === expectedHash;
 }
 
-function mergeSiteVisitTrackingSettings(existing: unknown, patch: Record<string, unknown> | null) {
+function mergeSiteVisitTrackingSettings(
+  existing: unknown,
+  patch: Record<string, unknown> | null,
+) {
   if (patch === null) {
     return null;
   }
 
   const base =
-    existing && typeof existing === "object" ? (existing as Record<string, unknown>) : {};
+    existing && typeof existing === "object"
+      ? (existing as Record<string, unknown>)
+      : {};
 
   const out: Record<string, unknown> = {
     trackedSitemaps: patch.trackedSitemaps ?? base.trackedSitemaps ?? [],
@@ -130,10 +140,7 @@ export const GET = async (
   });
 
   if (!workspace) {
-    return NextResponse.json(
-      { error: "Workspace not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Workspace not found" }, { status: 404 });
   }
 
   const store = (workspace.store as Record<string, unknown>) ?? {};
@@ -197,10 +204,7 @@ export const PATCH = async (
   });
 
   if (!workspace) {
-    return NextResponse.json(
-      { error: "Workspace not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Workspace not found" }, { status: 404 });
   }
 
   // Merge store updates into existing store
@@ -293,12 +297,9 @@ export const DELETE = async (
   });
 
   if (!workspace) {
-    return NextResponse.json(
-      { error: "Workspace not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Workspace not found" }, { status: 404 });
   }
-
+  // admin delete this shizz
   await deleteWorkspaceAdmin(workspace);
 
   return NextResponse.json({
