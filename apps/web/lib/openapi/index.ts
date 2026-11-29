@@ -15,6 +15,7 @@ import { foldersPaths } from "./folders";
 import { linksPaths } from "./links";
 import { partnersPaths } from "./partners";
 import { payoutsPaths } from "./payouts";
+import { platformPaths } from "./platform";
 import { qrCodePaths } from "./qr";
 import { openApiErrorResponsesComponents } from "./responses";
 import { tagsPaths } from "./tags";
@@ -39,12 +40,13 @@ export const document = createDocument({
   },
   servers: [
     {
-      url: "https://api.dub.co",
-      description: "Production API",
+      url: "https://dub.strinkl.com/api",
+      description: "Station Dub API",
     },
   ],
   paths: {
     ...linksPaths,
+    ...platformPaths,
     ...analyticsPath,
     ...eventsPath,
     ...tagsPaths,
@@ -69,6 +71,11 @@ export const document = createDocument({
       LinkErrorSchema,
     },
     securitySchemes: {
+      platformToken: {
+        type: "http",
+        description: "Station platform API key",
+        scheme: "bearer",
+      },
       token: {
         type: "http",
         description: "Default authentication mechanism",
